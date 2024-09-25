@@ -14,8 +14,16 @@ public enum Timeslot {
         this.minute = minute;
     }
 
-    @Override
-    public String toString() {
-
+    public int getHour(){
+        return hour;
     }
+    public int getMinute(){
+        return minute;
+    }
+
+    @Override
+    public String toString(){
+        return String.format("%02d:%02d", hour, minute);
+    }
+
 }

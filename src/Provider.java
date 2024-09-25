@@ -16,8 +16,16 @@ public enum Provider {
         this.specialty = specialty;
     }
 
+    public Location getLocation() {
+        return location;
+    }
+
+    public Specialty getSpecialty(){
+        return specialty;
+    }
+
     @Override
     public String toString() {
-
+        return String.format("%s, %s, %s", this.name(), location.getCity(), specialty);
     }
 }

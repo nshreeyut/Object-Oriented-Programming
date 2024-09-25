@@ -13,8 +13,4 @@ public enum Specialty {
         return charge;
     }
 
-    @Override
-    public String toString() {
-
-    }
 }
