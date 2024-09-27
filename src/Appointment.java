@@ -30,13 +30,14 @@ public class Appointment implements Comparable<Appointment> {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj) return true; // Same reference
+        if (obj == null || getClass() != obj.getClass()) return false; // Null or different class
 
         Appointment other = (Appointment) obj;
         return date.equals(other.date) &&
                 timeslot.equals(other.timeslot) &&
-                patient.equals(other.patient);
+                patient.equals(other.patient) &&
+                provider.equals(other.provider);
     }
 
     @Override

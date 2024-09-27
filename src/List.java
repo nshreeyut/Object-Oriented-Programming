@@ -17,6 +17,7 @@ public class List {
             if (appointments[i].equals(appointment)) {
                 return i;
             }
+
         }
         return NOT_FOUND;
     }
@@ -52,6 +53,13 @@ public class List {
     }
     public int getSize(){
         return size;
+    }
+
+    public Appointment get(int index) {
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Index " + index + " is out of bounds.");
+        }
+        return appointments[index];
     }
 
     public void printByPatient() {

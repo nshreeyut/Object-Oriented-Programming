@@ -21,9 +21,29 @@ public enum Timeslot {
         return minute;
     }
 
+    public int getSlotNumber(){
+        return this.ordinal() + 1;
+    }
+
     @Override
-    public String toString(){
-        return String.format("%02d:%02d", hour, minute);
+    public String toString() {
+        int hour12;
+        if (hour == 0 || hour == 12) {
+            hour12 = 12;
+        } else if (hour > 12) {
+            hour12 = hour - 12;
+        } else {
+            hour12 = hour;
+        }
+
+        String period;
+        if (hour < 12) {
+            period = "AM";
+        } else {
+            period = "PM";
+        }
+
+        return String.format("%02d:%02d %s", hour12, minute, period);
     }
 
 }
