@@ -34,8 +34,19 @@ public class MedicalRecord {
         return null;
     }
 
+    public Patient[] getPatients() {
+        return patients;
+    }
+
     public int getSize() {
         return size;
+    }
+
+    public void clear() {
+        for (int i = 0; i < size; i++) {
+            patients[i] = null;
+        }
+        size = 0;
     }
 
     @Override

@@ -3,9 +3,11 @@ import java.util.StringTokenizer;
 
 public class Scheduler {
     private List appointmentList;
+    private MedicalRecord medicalRecord;
 
     public Scheduler() {
         appointmentList = new List();
+        medicalRecord = new MedicalRecord();
     }
 
     public void run() {
@@ -44,7 +46,7 @@ public class Scheduler {
                         appointmentList.printByPatient();
                     }
                     break;
-                case "PL":
+                case "PL": // ERROR
                     if (appointmentList.getSize() == 0) {
                         System.out.println("The schedule calendar is empty.");
                     } else {
@@ -52,7 +54,8 @@ public class Scheduler {
                     }
                     break;
                 case "PS":
-
+                    displayBillingStatements();
+                    break;
                 case "Q":
                     System.out.println("Scheduler terminated.");
                     return;
@@ -85,6 +88,7 @@ public class Scheduler {
             }
 
             appointmentList.add(newAppointment);
+            completeAppointment(newAppointment);
             System.out.printf("%s %s %s %s [%s, %s, %s %s, %s] booked.\n",
                     appointmentDate, timeslot, firstName + " " + lastName, dob, provider.getName(), provider.getLocation().getCity(),
                     provider.getLocation().getCounty(), provider.getLocation().getZip(), provider.getSpecialty());
@@ -108,6 +112,7 @@ public class Scheduler {
             Appointment appointmentToCancel = new Appointment(date, timeslot, patientProfile, provider);
             if (appointmentList.contains(appointmentToCancel)) {
                 appointmentList.remove(appointmentToCancel);
+                removeAppointmentFromMedicalRecord(appointmentToCancel);
                 System.out.printf("%s %s %s %s has been canceled.\n", date, timeslot, firstName + " " + lastName, dob);
             } else {
                 System.out.printf("%s %s %s %s does not exist.\n", date, timeslot, firstName + " " + lastName, dob);
@@ -119,125 +124,101 @@ public class Scheduler {
 
     private void rescheduleAppointment(StringTokenizer tokenizer) {
         try {
-            // Parse appointment date
-            Date appointmentDate = parseDate(tokenizer.nextToken(), true); // Parse appointment date with validation
-
-            // Parse old timeslot
+            // Parse original appointment details
+            Date date = parseDate(tokenizer.nextToken(), true);
             Timeslot oldTimeslot = parseTimeslot(tokenizer.nextToken());
+            String firstName = tokenizer.nextToken();
+            String lastName = tokenizer.nextToken();
+            Date dob = parseDate(tokenizer.nextToken(), false);
+            Profile patientProfile = new Profile(firstName, lastName, dob);
 
-            // Parse patient details
-            String firstName = tokenizer.nextToken(); // Parse first name
-            String lastName = tokenizer.nextToken(); // Parse last name
-            Date dob = parseDate(tokenizer.nextToken(), false); // Parse DOB without additional appointment validation
-
-            // Find the existing appointment without considering the provider
-            Appointment existingAppointment = findAppointmentWithoutProvider(appointmentDate, oldTimeslot, firstName, lastName, dob);
-
-            // Check if the old appointment exists in the list
+            Appointment existingAppointment = findAppointmentWithoutProvider(date, oldTimeslot, firstName, lastName, dob);
             if (existingAppointment == null) {
-                // If old appointment doesn't exist, print a message and exit
-                System.out.printf("%s %s %s %s does not exist.\n", appointmentDate, oldTimeslot, firstName + " " + lastName, dob);
+                System.out.printf("%s %s %s %s does not exist.\n", date, oldTimeslot, firstName + " " + lastName, dob);
                 return;
             }
 
-            // Parse the new timeslot after verifying the old appointment exists
+            int newTimeslotNumber = Integer.parseInt(tokenizer.nextToken());
             Timeslot newTimeslot;
             try {
-                newTimeslot = parseTimeslot(tokenizer.nextToken()); // Try parsing the new timeslot
+                newTimeslot = Timeslot.valueOf("SLOT" + newTimeslotNumber);
             } catch (IllegalArgumentException e) {
-                // If the new timeslot is invalid, print the error and exit
-                System.out.println(e.getMessage());
+                System.out.println(newTimeslotNumber + " is not a valid time slot.");
                 return;
             }
 
-            // Check if the new timeslot is already booked for the same date and provider
-            if (isTimeslotBooked(appointmentDate, newTimeslot, existingAppointment.getProvider())) {
-                // If the new timeslot is already booked, add back the old appointment and exit
-                appointmentList.add(existingAppointment);
+            Provider provider = existingAppointment.getProvider();
+
+            if (isTimeslotBooked(date, newTimeslot, provider)) {
                 return;
             }
 
-            // Remove the old appointment from the list
             appointmentList.remove(existingAppointment);
-
-            // Add the new appointment with the new timeslot
-            Appointment newAppointment = new Appointment(appointmentDate, newTimeslot, existingAppointment.getPatient(), existingAppointment.getProvider());
+            Appointment newAppointment = new Appointment(date, newTimeslot, patientProfile, provider);
             appointmentList.add(newAppointment);
-
-            // Print the rescheduling confirmation message
-            System.out.printf("Rescheduled to %s %s %s [%s, %s, %s %s, %s]\n",
-                    appointmentDate, newTimeslot, firstName + " " + lastName,
-                    newAppointment.getProvider().getName(),
-                    newAppointment.getProvider().getLocation().getCity(),
-                    newAppointment.getProvider().getLocation().getCounty(),
-                    newAppointment.getProvider().getLocation().getZip(),
-                    newAppointment.getProvider().getSpecialty());
+            updateAppointmentInMedicalRecord(existingAppointment, newAppointment);
+            System.out.printf("Rescheduled to %s %s %s %s [%s, %s, %s %s, %s]\n",
+                    date, newTimeslot, firstName + " " + lastName, dob,
+                    provider.getName(), provider.getLocation().getCity(),
+                    provider.getLocation().getCounty(), provider.getLocation().getZip(), provider.getSpecialty());
 
         } catch (Exception e) {
-            System.out.println("Error while rescheduling appointment: " + e.getMessage());
+            System.out.println(e.getMessage());
         }
     }
 
-//    private void rescheduleAppointment(StringTokenizer tokenizer) {
-//        try {
-//            // Parse appointment date
-//            Date appointmentDate = parseDate(tokenizer.nextToken(), true); // Parse appointment date with validation
-//
-//            // Parse old timeslot
-//            Timeslot oldTimeslot = parseTimeslot(tokenizer.nextToken());
-//
-//            // Parse patient details
-//            String firstName = tokenizer.nextToken(); // Parse first name
-//            String lastName = tokenizer.nextToken(); // Parse last name
-//            Date dob = parseDate(tokenizer.nextToken(), false); // Parse DOB without additional appointment validation
-//
-//            // Find the existing appointment without considering the provider
-//            Appointment existingAppointment = findAppointmentWithoutProvider(appointmentDate, oldTimeslot, firstName, lastName, dob);
-//
-//            // Check if the old appointment exists in the list
-//            if (existingAppointment == null) {
-//                // If old appointment doesn't exist, print a message and exit
-//                System.out.printf("%s %s %s %s does not exist.\n", appointmentDate, oldTimeslot, firstName + " " + lastName, dob);
-//                return;
-//            }
-//
-//            // Parse the new timeslot after verifying the old appointment exists
-//            Timeslot newTimeslot;
-//            try {
-//                newTimeslot = parseTimeslot(tokenizer.nextToken()); // Try parsing the new timeslot
-//            } catch (IllegalArgumentException e) {
-//                // If the new timeslot is invalid, print the error and exit
-//                System.out.println(e.getMessage());
-//                return;
-//            }
-//
-//            // Remove the old appointment from the list
-//            appointmentList.remove(existingAppointment);
-//
-//            // Call isTimeslotBooked with the provider from the existing appointment
-//            if (isTimeslotBooked(appointmentDate, newTimeslot, existingAppointment.getProvider())) {
-//                // If new timeslot is booked, add back the old appointment and print message
-//                appointmentList.add(existingAppointment);
-//                return;
-//            }
-//
-//            // Add the new appointment with the new timeslot
-//            Appointment newAppointment = new Appointment(appointmentDate, newTimeslot, existingAppointment.getPatient(), existingAppointment.getProvider());
-//            appointmentList.add(newAppointment);
-//
-//            // Print the rescheduling confirmation message
-//            System.out.printf("Rescheduled to %s %s %s [%s, %s, %s %s, %s]\n",
-//                    appointmentDate, newTimeslot, firstName + " " + lastName,
-//                    newAppointment.getProvider().getName(),
-//                    newAppointment.getProvider().getLocation().getCity(),
-//                    newAppointment.getProvider().getLocation().getCounty(),
-//                    newAppointment.getProvider().getLocation().getZip(),
-//                    newAppointment.getProvider().getSpecialty());
-//
-//        } catch (Exception e) {
-//            System.out.println("Error while rescheduling appointment: " + e.getMessage());
-//        }
-//    }
+    public void displayBillingStatements() {
+        if (medicalRecord.getSize() == 0) {
+            System.out.println("No completed appointments found.");
+            return;
+        }
+
+        // Get the list of patients and sort them
+        Patient[] sortedPatients = getSortedPatients(medicalRecord);
+
+        System.out.println("** Billing statement ordered by patient **");
+        for (int i = 0; i < sortedPatients.length; i++) {
+            if (sortedPatients[i] == null) continue; // Skip null entries if any
+
+            double totalCharge = calculateTotalCharge(sortedPatients[i]); // Calculate the total charge for the patient
+            System.out.printf("(%d) %s [amount due: $%.2f]\n",
+                    i + 1,
+                    sortedPatients[i].getProfile().toString(),
+                    totalCharge);
+        }
+        System.out.println("** end of list **");
+        clearAppointmentCalendar();
+    }
+
+    private void completeAppointment(Appointment appointment) {
+        Profile patientProfile = appointment.getPatient();
+        Patient patient = medicalRecord.findPatient(patientProfile);
+
+        if (patient == null) {
+            patient = new Patient(patientProfile);
+            medicalRecord.add(patient);
+        }
+
+        patient.addVisit(appointment);
+    }
+
+    private void removeAppointmentFromMedicalRecord(Appointment appointment) {
+        Profile patientProfile = appointment.getPatient();
+        Patient patient = medicalRecord.findPatient(patientProfile);
+
+        if (patient != null) {
+            patient.removeVisit(appointment);
+        }
+    }
+
+    private void updateAppointmentInMedicalRecord(Appointment oldAppointment, Appointment newAppointment) {
+        removeAppointmentFromMedicalRecord(oldAppointment);
+        completeAppointment(newAppointment);
+    }
+    private void clearAppointmentCalendar() {
+        appointmentList.clear();
+        medicalRecord.clear();
+    }
 
     /**
      *
@@ -294,6 +275,19 @@ public class Scheduler {
         }
     }
 
+    /**
+     *
+     * @param providerStr
+     * @return
+     */
+    private Provider parseProvider(String providerStr) {
+        try {
+            return Provider.valueOf(providerStr.toUpperCase());
+        } catch (Exception e) {
+            throw new IllegalArgumentException( providerStr + " - provider doesn't exist. ");
+        }
+    }
+
     private boolean isTimeslotBooked(Date appointmentDate, Timeslot timeslot, Provider provider) {
         for (int i = 0; i < appointmentList.getSize(); i++) {
             Appointment existingAppointment = appointmentList.get(i);
@@ -314,7 +308,7 @@ public class Scheduler {
         }
         return false;
     }
-    // Helper method to find an appointment in the list without considering the provider
+
     private Appointment findAppointmentWithoutProvider(Date appointmentDate, Timeslot timeslot, String firstName, String lastName, Date dob) {
         for (int i = 0; i < appointmentList.getSize(); i++) {
             Appointment appointment = appointmentList.get(i);
@@ -332,16 +326,48 @@ public class Scheduler {
         return null; // No matching appointment found
     }
 
-    /**
-     *
-     * @param providerStr
-     * @return
-     */
-    private Provider parseProvider(String providerStr) {
-        try {
-            return Provider.valueOf(providerStr.toUpperCase());
-        } catch (Exception e) {
-            throw new IllegalArgumentException( providerStr + " - provider doesn't exist. ");
+    private double calculateTotalCharge(Patient patient) {
+        Visit currentVisit = patient.getVisits();
+        double totalCharge = 0.0;
+
+        while (currentVisit != null) {
+            Appointment appointment = currentVisit.getAppointment();
+            Provider provider = appointment.getProvider();
+            Specialty specialty = provider.getSpecialty();
+
+            switch (specialty) {
+                case FAMILY:
+                    totalCharge += 250;
+                    break;
+                case PEDIATRICIAN:
+                    totalCharge += 300;
+                    break;
+                case ALLERGIST:
+                    totalCharge += 350;
+                    break;
+            }
+            currentVisit = currentVisit.getNext();
         }
+        return totalCharge;
     }
+
+    private Patient[] getSortedPatients(MedicalRecord medicalRecord) {
+        Patient[] patients = new Patient[medicalRecord.getSize()];
+
+        for (int i = 0; i < medicalRecord.getSize(); i++) {
+            patients[i] = medicalRecord.getPatients()[i];
+        }
+
+        for (int i = 0; i < patients.length - 1; i++) {
+            for (int j = 0; j < patients.length - i - 1; j++) {
+                if (patients[j].compareTo(patients[j + 1]) > 0) {
+                    Patient temp = patients[j];
+                    patients[j] = patients[j + 1];
+                    patients[j + 1] = temp;
+                }
+            }
+        }
+        return patients;
+    }
+
 }

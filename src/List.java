@@ -62,6 +62,13 @@ public class List {
         return appointments[index];
     }
 
+    public void clear() {
+        for (int i = 0; i < size; i++) {
+            appointments[i] = null;
+        }
+        size = 0;
+    }
+
     public void printByPatient() {
         sortByPatient();
         for (int i = 0; i < size; i++) {
@@ -86,7 +93,24 @@ public class List {
     private void sortByPatient() {
         for (int i = 0; i < size - 1; i++) {
             for (int j = 0; j < size - i - 1; j++) {
-                if (appointments[j].compareTo(appointments[j + 1]) > 0) {
+                Profile patient1 = appointments[j].getPatient();
+                Profile patient2 = appointments[j + 1].getPatient();
+
+                int comparisonResult = patient1.compareTo(patient2);
+
+                // If patients are identical, compare appointment date and time
+                if (comparisonResult == 0) {
+                    // Compare appointment dates
+                    comparisonResult = appointments[j].getDate().compareTo(appointments[j + 1].getDate());
+
+                    if (comparisonResult == 0) {
+                        // Compare timeslots if dates are the same
+                        comparisonResult = appointments[j].getTimeslot().compareTo(appointments[j + 1].getTimeslot());
+                    }
+                }
+
+                // Swap if the current element is "greater" than the next element
+                if (comparisonResult > 0) {
                     Appointment temp = appointments[j];
                     appointments[j] = appointments[j + 1];
                     appointments[j + 1] = temp;
@@ -112,6 +136,17 @@ public class List {
         for (int i = 0; i < size - 1; i++) {
             for (int j = 0; j < size - i - 1; j++) {
                 if (appointments[j].compareTo(appointments[j + 1]) > 0) {
+                    Appointment temp = appointments[j];
+                    appointments[j] = appointments[j + 1];
+                    appointments[j + 1] = temp;
+                }
+            }
+        }
+    }
+    private void sortByProvider() {
+        for (int i = 0; i < size - 1; i++) {
+            for (int j = 0; j < size - i - 1; j++) {
+                if (appointments[j].getProvider().compareTo(appointments[j + 1].getProvider()) > 0) {
                     Appointment temp = appointments[j];
                     appointments[j] = appointments[j + 1];
                     appointments[j + 1] = temp;

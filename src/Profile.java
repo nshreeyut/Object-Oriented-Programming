@@ -24,15 +24,26 @@ public class Profile implements Comparable<Profile> {
     }
 
 
+//    @Override
+//    public boolean equals(Object obj) {
+//        if (this == obj) return true;
+//        if (obj == null || getClass() != obj.getClass()) return false;
+//
+//        Profile other = (Profile) obj;
+//        return fname.equalsIgnoreCase(other.fname) &&
+//                lname.equalsIgnoreCase(other.lname) &&
+//                dob.equals(other.dob);
+//    }
+
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj) return true; // Check if they are the same object
+        if (obj == null || getClass() != obj.getClass()) return false; // Null or different class check
 
         Profile other = (Profile) obj;
-        return fname.equalsIgnoreCase(other.fname) &&
-                lname.equalsIgnoreCase(other.lname) &&
-                dob.equals(other.dob);
+        return this.fname.equalsIgnoreCase(other.fname) && // Case-insensitive first name comparison
+                this.lname.equalsIgnoreCase(other.lname) && // Case-insensitive last name comparison
+                this.dob.equals(other.dob); // Date of birth comparison using Date's equals method
     }
 
     @Override

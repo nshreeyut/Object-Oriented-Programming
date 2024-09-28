@@ -30,14 +30,14 @@ public class Appointment implements Comparable<Appointment> {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true; // Same reference
-        if (obj == null || getClass() != obj.getClass()) return false; // Null or different class
+        if (this == obj) return true; // Check if they are the same object
+        if (obj == null || getClass() != obj.getClass()) return false; // Null or different class check
 
         Appointment other = (Appointment) obj;
-        return date.equals(other.date) &&
-                timeslot.equals(other.timeslot) &&
-                patient.equals(other.patient) &&
-                provider.equals(other.provider);
+        return this.date.equals(other.date) &&             // Date comparison using Date's equals method
+                this.timeslot.equals(other.timeslot) &&     // Timeslot comparison (enum, should be fine with default equals)
+                this.patient.equals(other.patient) &&       // Patient comparison using Profile's equals method
+                this.provider.equals(other.provider);       // Provider comparison using Provider's equals method (enum)
     }
 
     @Override
@@ -64,7 +64,10 @@ public class Appointment implements Comparable<Appointment> {
         if (timeslotComparison != 0) {
             return timeslotComparison;
         }
-
+        int providerComparison = provider.compareTo(other.provider);
+        if (providerComparison != 0) {
+            return providerComparison;
+        }
         return patient.compareTo(other.patient);
     }
 }

@@ -64,4 +64,25 @@ public class Patient implements Comparable<Patient> {
     public void setVisits(Visit visits) {
         this.visits = visits;
     }
+
+    public void removeVisit(Appointment appointment) {
+        if (visits == null) return;
+
+        if (visits.getAppointment().equals(appointment)) {
+            visits = visits.getNext(); // Remove the head of the list
+            return;
+        }
+
+        Visit previous = visits;
+        Visit current = visits.getNext();
+
+        while (current != null) {
+            if (current.getAppointment().equals(appointment)) {
+                previous.setNext(current.getNext()); // Remove the current visit
+                return;
+            }
+            previous = current;
+            current = current.getNext();
+        }
+    }
 }
