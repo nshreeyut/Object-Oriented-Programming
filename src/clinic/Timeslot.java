@@ -1,3 +1,9 @@
+package clinic;
+
+/** clinic.Timeslot Enum Class
+ * @author Shreeyut
+ * @author Andy
+ */
 public enum Timeslot {
     SLOT1(9, 0),
     SLOT2(10, 45),
@@ -9,22 +15,28 @@ public enum Timeslot {
     private final int hour;
     private final int minute;
 
+    /**
+     * Constructor for clinic.Timeslot with Hour and Minute
+     * @param hour
+     * @param minute
+     */
     Timeslot(int hour, int minute) {
         this.hour = hour;
         this.minute = minute;
     }
 
-    public int getHour(){
-        return hour;
-    }
-    public int getMinute(){
-        return minute;
-    }
-
+    /**
+     * Returns the Number associated with the timeslot
+     * @return int
+     */
     public int getSlotNumber(){
         return this.ordinal() + 1;
     }
 
+    /**
+     * returns the String representation of the timeslot, coverts the time to 12-hour format.
+     * @return String
+     */
     @Override
     public String toString() {
         int hour12;
@@ -42,8 +54,6 @@ public enum Timeslot {
         } else {
             period = "PM";
         }
-
-        return String.format("%02d:%02d %s", hour12, minute, period);
+        return String.format("%d:%02d %s", hour12, minute, period);
     }
-
 }

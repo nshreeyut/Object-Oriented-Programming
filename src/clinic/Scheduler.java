@@ -1,3 +1,9 @@
+package clinic;
+
+/** clinic.Scheduler Class
+ * @author Shreeyut
+ * @author Andy
+ */
 import java.util.Scanner;
 import java.util.StringTokenizer;
 
@@ -5,11 +11,17 @@ public class Scheduler {
     private List appointmentList;
     private MedicalRecord medicalRecord;
 
+    /**
+     * Constructor for the clinic.Scheduler using clinic.List and clinic.MedicalRecord
+     */
     public Scheduler() {
         appointmentList = new List();
         medicalRecord = new MedicalRecord();
     }
 
+    /**
+     * Starts the clinic.Scheduler, allowing people to input the Command.
+     */
     public void run() {
         System.out.println("Scheduler is running.");
         Scanner scanner = new Scanner(System.in);
@@ -46,7 +58,7 @@ public class Scheduler {
                         appointmentList.printByPatient();
                     }
                     break;
-                case "PL": // ERROR
+                case "PL":
                     if (appointmentList.getSize() == 0) {
                         System.out.println("The schedule calendar is empty.");
                     } else {
@@ -57,7 +69,7 @@ public class Scheduler {
                     displayBillingStatements();
                     break;
                 case "Q":
-                    System.out.println("Scheduler terminated.");
+                    System.out.println("Scheduler is terminated.");
                     return;
                 default:
                     System.out.println("Invalid command!");
@@ -66,6 +78,10 @@ public class Scheduler {
         }
     }
 
+    /**
+     * Schedules a new appointment based in the input String.
+     * @param tokenizer Tokenizer contains appointment details.
+     */
     private void scheduleAppointment(StringTokenizer tokenizer) {
         try {
             Date appointmentDate = parseDate(tokenizer.nextToken(), true);
@@ -79,7 +95,7 @@ public class Scheduler {
             Appointment newAppointment = new Appointment(appointmentDate, timeslot, patientProfile, provider);
 
             if (appointmentList.contains(newAppointment)) {
-                System.out.println(firstName + " " + lastName + " " + dob + " has an existing appointment at the same time slot.\n");
+                System.out.println(firstName + " " + lastName + " " + dob + " has an existing appointment at the same time slot.");
                 return;
             }
 
@@ -98,13 +114,18 @@ public class Scheduler {
         }
     }
 
+    /**
+     * Cancels an existing appointment based in the input.
+     * Removes appointment from both clinic.List and Medical Record
+     * @param tokenizer contains appointment details
+     */
     private void cancelAppointment(StringTokenizer tokenizer) {
         try {
-            Date date = parseDate(tokenizer.nextToken(), true); // Appointment date with validation
+            Date date = parseDate(tokenizer.nextToken(), true);
             Timeslot timeslot = parseTimeslot(tokenizer.nextToken());
             String firstName = tokenizer.nextToken();
             String lastName = tokenizer.nextToken();
-            Date dob = parseDate(tokenizer.nextToken(), false); // DOB without extra validation
+            Date dob = parseDate(tokenizer.nextToken(), false);
             Profile patientProfile = new Profile(firstName, lastName, dob);
             Provider provider = parseProvider(tokenizer.nextToken());
 
@@ -122,6 +143,11 @@ public class Scheduler {
         }
     }
 
+    /**
+     * Reschedules an existing appointment to a different timeslot.
+     * Updates both appointment list and medical record.
+     * @param tokenizer Contains new and old appointment details.
+     */
     private void rescheduleAppointment(StringTokenizer tokenizer) {
         try {
             // Parse original appointment details
@@ -167,29 +193,32 @@ public class Scheduler {
         }
     }
 
-    public void displayBillingStatements() {
+    /**
+     * Displays teh billing statement for all patients.
+     */
+    private void displayBillingStatements() {
         if (medicalRecord.getSize() == 0) {
             System.out.println("No completed appointments found.");
             return;
         }
-
-        // Get the list of patients and sort them
         Patient[] sortedPatients = getSortedPatients(medicalRecord);
 
-        System.out.println("** Billing statement ordered by patient **");
+        System.out.println("\n** Billing statement ordered by patient **");
         for (int i = 0; i < sortedPatients.length; i++) {
-            if (sortedPatients[i] == null) continue; // Skip null entries if any
+            if (sortedPatients[i] == null) continue;
 
-            double totalCharge = calculateTotalCharge(sortedPatients[i]); // Calculate the total charge for the patient
-            System.out.printf("(%d) %s [amount due: $%.2f]\n",
-                    i + 1,
-                    sortedPatients[i].getProfile().toString(),
-                    totalCharge);
+            double totalCharge = calculateTotalCharge(sortedPatients[i]);
+            System.out.printf("(%d) %s [amount due: $%,.2f]\n",
+                    i + 1, sortedPatients[i].getProfile().toString(), totalCharge);
         }
         System.out.println("** end of list **");
         clearAppointmentCalendar();
     }
 
+    /**
+     * Completes the appointment by adding it to the medical record.
+     * @param appointment clinic.Appointment to be added.
+     */
     private void completeAppointment(Appointment appointment) {
         Profile patientProfile = appointment.getPatient();
         Patient patient = medicalRecord.findPatient(patientProfile);
@@ -202,6 +231,10 @@ public class Scheduler {
         patient.addVisit(appointment);
     }
 
+    /**
+     * Removes an appointment from medical record
+     * @param appointment clinic.Appointment to be removed
+     */
     private void removeAppointmentFromMedicalRecord(Appointment appointment) {
         Profile patientProfile = appointment.getPatient();
         Patient patient = medicalRecord.findPatient(patientProfile);
@@ -211,20 +244,29 @@ public class Scheduler {
         }
     }
 
+    /**
+     * Updates medical record by removing old appointment and adding new one.
+     * @param oldAppointment Old appointment to remove
+     * @param newAppointment new appointment to add
+     */
     private void updateAppointmentInMedicalRecord(Appointment oldAppointment, Appointment newAppointment) {
         removeAppointmentFromMedicalRecord(oldAppointment);
         completeAppointment(newAppointment);
     }
+
+    /**
+     * Clears both appointment list and medical record.
+     */
     private void clearAppointmentCalendar() {
         appointmentList.clear();
         medicalRecord.clear();
     }
 
     /**
-     *
-     * @param dateStr
-     * @param isAppointmentDate
-     * @return
+     * Parses a date from String.
+     * @param dateStr String with the date
+     * @param isAppointmentDate True if it is AppointmentDate, False of DOB
+     * @return Parsed clinic.Date obj.
      */
     private Date parseDate(String dateStr, boolean isAppointmentDate) {
         String[] parts = dateStr.split("/");
@@ -252,19 +294,19 @@ public class Scheduler {
             }
         } else {
             if (!date.isValid()){
-                throw new IllegalArgumentException(String.format("Patient DOB: %s is not a valid calendar date.", dateStr));
+                throw new IllegalArgumentException(String.format("Patient dob: %s is not a valid calendar date.", dateStr));
             }
             if (date.isFutureDate()) {
-                throw new IllegalArgumentException(String.format("Patient DOB: %s is today or a date before today.", dateStr));
+                throw new IllegalArgumentException(String.format("Patient dob: %s is today or a date after today.", dateStr));
             }
         }
         return date;
     }
 
     /**
-     *
-     * @param timeslotStr
-     * @return
+     * Parses a time slot from String.
+     * @param timeslotStr String representing the timeslot number.
+     * @return corresponding timeslot obj.
      */
     private Timeslot parseTimeslot(String timeslotStr) {
         try {
@@ -276,18 +318,25 @@ public class Scheduler {
     }
 
     /**
-     *
-     * @param providerStr
-     * @return
+     * Parses a provider from a String.
+     * @param providerStr The Strong that represents the provider.
+     * @return Corresponding clinic.Provider obj
      */
     private Provider parseProvider(String providerStr) {
         try {
             return Provider.valueOf(providerStr.toUpperCase());
         } catch (Exception e) {
-            throw new IllegalArgumentException( providerStr + " - provider doesn't exist. ");
+            throw new IllegalArgumentException( providerStr + " - provider doesn't exist.");
         }
     }
 
+    /**
+     * Checks if a given timeslot is already booked for the specified provider on a specific date.
+     * @param appointmentDate date of the appointment.
+     * @param timeslot timeslot to check
+     * @param provider provider for appointment.
+     * @return true if the timeslot is booked, false otherwise.
+     */
     private boolean isTimeslotBooked(Date appointmentDate, Timeslot timeslot, Provider provider) {
         for (int i = 0; i < appointmentList.getSize(); i++) {
             Appointment existingAppointment = appointmentList.get(i);
@@ -309,48 +358,45 @@ public class Scheduler {
         return false;
     }
 
+    /**
+     * Finds an appointment without specifying a provider based on the date, timeslot, and patient's details.
+     * @param appointmentDate date of the appointment
+     * @param timeslot timeslot of the appointment
+     * @param firstName name of the patient
+     * @param lastName last name of the patient
+     * @param dob dob of the patient
+     * @return clinic.Appointment Obj
+     */
     private Appointment findAppointmentWithoutProvider(Date appointmentDate, Timeslot timeslot, String firstName, String lastName, Date dob) {
         for (int i = 0; i < appointmentList.getSize(); i++) {
             Appointment appointment = appointmentList.get(i);
             Profile patientProfile = appointment.getPatient();
 
-            // Check if date, timeslot, and patient details match, ignoring provider
             if (appointment.getDate().equals(appointmentDate) &&
                     appointment.getTimeslot().equals(timeslot) &&
                     patientProfile.getFname().equals(firstName) &&
                     patientProfile.getLname().equals(lastName) &&
                     patientProfile.getDob().equals(dob)) {
-                return appointment; // Found the matching appointment
+                return appointment;
             }
         }
-        return null; // No matching appointment found
+        return null;
     }
 
+    /**
+     * Calculate the total charge of the patient.
+     * @param patient Person who's total charge is calculated.
+     * @return the total charge
+     */
     private double calculateTotalCharge(Patient patient) {
-        Visit currentVisit = patient.getVisits();
-        double totalCharge = 0.0;
-
-        while (currentVisit != null) {
-            Appointment appointment = currentVisit.getAppointment();
-            Provider provider = appointment.getProvider();
-            Specialty specialty = provider.getSpecialty();
-
-            switch (specialty) {
-                case FAMILY:
-                    totalCharge += 250;
-                    break;
-                case PEDIATRICIAN:
-                    totalCharge += 300;
-                    break;
-                case ALLERGIST:
-                    totalCharge += 350;
-                    break;
-            }
-            currentVisit = currentVisit.getNext();
-        }
-        return totalCharge;
+        return patient.charge();
     }
 
+    /**
+     * Sort alphabetically by their patient profile
+     * @param medicalRecord Record from which patient are retrieved.
+     * @return a stored array of patients
+     */
     private Patient[] getSortedPatients(MedicalRecord medicalRecord) {
         Patient[] patients = new Patient[medicalRecord.getSize()];
 
@@ -369,5 +415,4 @@ public class Scheduler {
         }
         return patients;
     }
-
 }
