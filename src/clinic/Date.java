@@ -1,6 +1,6 @@
 package clinic;
 
-/** clinic.Date Class
+/** Date Class
  * @author Shreeyut
  * @author Andy
  */
@@ -137,12 +137,12 @@ public class Date implements Comparable<Date> {
      * @param args argument that is passed in.
      */
     public static void main(String[] args) {
-        Date Date1 = new Date(2024, 2, 29); // Leap year, valid date
-        Date Date2 = new Date(2021, 12, 31); // End of the year, valid date
-        Date Date3 = new Date(2023, 2, 29); // Non-leap year, invalid date
-        Date Date4 = new Date(2019, 4, 31); // April has 30 days, invalid date
-        Date Date5 = new Date(2022, 13, 1); // Invalid month (13th month)
-        Date Date6 = new Date(2017, 6, 0);  // Invalid day (0th day)
+        Date Date1 = new Date(2020, 2, 29); // Leap year, valid date
+        Date Date2 = new Date(2022, 12, 30); // End of the year, valid date
+        Date Date3 = new Date(2021, 2, 29); // Non-leap year, invalid date
+        Date Date4 = new Date(2023, 9, 31); // April has 30 days, invalid date
+        Date Date5 = new Date(2024, 0, 15); // Invalid month (0th month)
+        Date Date6 = new Date(2017, 7, 32);  // Invalid day (0th day)
 
         System.out.println(Date1 + " is " + (Date1.isValid() ? "valid" : "invalid")); // Expected: valid
         System.out.println(Date2 + " is " + (Date2.isValid() ? "valid" : "invalid")); // Expected: valid
